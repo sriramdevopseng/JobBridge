@@ -7,12 +7,10 @@ router.get('/', async (req, res) => {
   const role = String(req.query.role || '').trim();
   const industry = String(req.query.industry || '').trim();
   const filter = { status: 'published' };
+  const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (industry) filter.industry = industry;
-  const safeRegex = value => value.replace(/[.*+?^$\{\}()|[\]\\]/g, '\\const q = String(req.query.q || '').trim();
-  const filter = { status: 'published' };
-  if (q) filter.$or = ['title','company','location','description','skills'].map(k => ({ [k]: { $regex: q.replace(/[.*+?^\$\{\}()|[\]\\]/g, '\\$&'), $options: 'i' } }));');
-  if (q) filter.$or = ['title','company','location','description','skills'].map(k => ({ [k]: { $regex: safeRegex(q), $options: 'i' } }));
-  if (role) filter.title = { $regex: safeRegex(role), $options: 'i' };
+  if (q) filter.$or = ['title','company','location','description','skills'].map(k => ({ [k]: { $regex: escapeRegex(q), $options: 'i' } }));
+  if (role) filter.title = { $regex: escapeRegex(role), $options: 'i' };
   res.json({ jobs: await Job.find(filter).populate('recruiter','name').sort({ createdAt: -1 }).limit(100) });
 });
 router.get('/mine', auth, allow('recruiter'), async (req, res) => {
