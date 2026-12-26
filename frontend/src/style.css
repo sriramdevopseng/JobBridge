@@ -55,3 +55,8 @@ body{background:#f3f5f8}
 @media(max-width:1340px){.hero,.jobs-section,.cta,.app footer{margin-left:4%;margin-right:4%}}
 @media(max-width:950px){.hero{min-height:0;padding:42px 0}.job-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.top{padding:0 4%}.hero{padding:36px 0 28px}.hero-art{height:235px}.jobs-section{padding:42px 0 48px}.career-paths{padding:42px 4%}.how{padding:48px 4%}.how h2{font-size:34px}.cta{margin:32px 4%}.stats{padding:17px 2%}.stats b{font-size:20px}.stats span{font-size:9px}}
+
+.india-job-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;max-width:560px}
+.india-job-filters label{display:grid;gap:6px;color:#53647a;font-size:11px;font-weight:800;letter-spacing:.2px}
+.india-job-filters select{width:100%;min-width:0;border:1px solid #cbd4df;border-radius:9px;padding:12px 13px;background:#fff;color:#20344d;font:600 12px 'DM Sans',sans-serif;outline-color:#ff6b35}
+@media(max-width:560px){.india-job-filters{grid-template-columns:1fr;max-width:none}}
