@@ -3,6 +3,7 @@ const jobSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true, maxlength: 120 },
   company: { type: String, required: true, trim: true, maxlength: 120 },
   location: { type: String, required: true, trim: true },
+  industry: { type: String, trim: true, default: 'IT & Software', maxlength: 100 },
   type: { type: String, enum: ['Full-time','Part-time','Contract','Internship','Remote'], default: 'Full-time' },
   salary: { type: String, default: 'Not disclosed' },
   description: { type: String, required: true, maxlength: 8000 },
