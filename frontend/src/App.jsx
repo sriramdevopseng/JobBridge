@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-const API = `${(import.meta.env.VITE_API_URL || '').replace(/\/$/, '')}/api`;
+const API = `${(import.meta.env.VITE_API_URL || 'https://jobbridge-d3ou.onrender.com').replace(/\/$/, '')}/api`;
 function App() {
   const [jobs,setJobs]=useState([]), [q,setQ]=useState(''), [user,setUser]=useState(null), [token,setToken]=useState(localStorage.getItem('jb_token')||'');
   const [modal,setModal]=useState(''), [notice,setNotice]=useState(''), [applications,setApplications]=useState([]);
