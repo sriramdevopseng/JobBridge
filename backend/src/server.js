@@ -18,7 +18,7 @@ const duration = new client.Histogram({ name: 'http_request_duration_seconds', h
 const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:8080').split(',').map(value => value.trim()).filter(Boolean);
 app.use(cors({ origin: (origin, callback) => {
   if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return callback(null, true);
-  const isJobBridgePreview = /^https:\/\/job-bridge-[a-z0-9-]+-spark-573d\.vercel\\.app$/i.test(origin);
+  const isJobBridgePreview = /^https:\/\/job-bridge-[a-z0-9-]+-spark-573d\.vercel\.app$/i.test(origin);
   if (isJobBridgePreview) return callback(null, true);
   return callback(new Error('Origin not allowed by CORS'));
 } }));
