@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-const API = '/api';
+const API = `${(import.meta.env.VITE_API_URL || '').replace(/\/$/, '')}/api`;
 function App() {
   const [jobs,setJobs]=useState([]), [q,setQ]=useState(''), [user,setUser]=useState(null), [token,setToken]=useState(localStorage.getItem('jb_token')||'');
   const [modal,setModal]=useState(''), [notice,setNotice]=useState(''), [applications,setApplications]=useState([]);
