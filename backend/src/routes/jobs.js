@@ -5,7 +5,7 @@ const { auth, allow } = require('../middleware/auth');
 router.get('/', async (req, res) => {
   const q = String(req.query.q || '').trim();
   const filter = { status: 'published' };
-  if (q) filter.$or = ['title','company','location','description'].map(k => ({ [k]: { $regex: q.replace(/[.*+?^\$\{\}()|[\]\\]/g, '\\$&'), $options: 'i' } }));
+  if (q) filter.$or = ['title','company','location','description','skills'].map(k => ({ [k]: { $regex: q.replace(/[.*+?^\$\{\}()|[\]\\]/g, '\\$&'), $options: 'i' } }));
   res.json({ jobs: await Job.find(filter).populate('recruiter','name').sort({ createdAt: -1 }).limit(100) });
 });
 router.get('/mine', auth, allow('recruiter'), async (req, res) => {
