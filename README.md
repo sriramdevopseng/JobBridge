@@ -1,88 +1,164 @@
-# JobBridge — Full-Stack Job Search & Recruitment Platform
+# JobBridge — Full-Stack Recruitment Platform
 
-JobBridge is a portfolio full-stack recruitment portal with candidate and recruiter workflows, JWT authentication, MongoDB persistence, Docker Compose, GitHub Actions CI, optional AWS EC2 deployment, and Prometheus/Grafana monitoring.
+JobBridge is an original, candidate-first job discovery and recruitment platform built as a full-stack DevOps portfolio project. It connects job seekers and recruiters through role-based workflows, searchable job listings, applications, and hiring status management.
 
-## Features
+> **Portfolio / learning project:** this repository demonstrates application development and delivery practices. It is not represented as a production-certified hiring service and has not undergone an independent penetration test or compliance review.
 
-### Candidate
-- Register and sign in
-- Browse and search published jobs
-- Apply to jobs and track application status
+## Product capabilities
 
-### Recruiter
-- Register and sign in as a recruiter
-- Create job listings
-- View applicants and update application status
+### Candidate experience
+- Candidate registration and secure sign-in using JWT.
+- Browse and search published opportunities by title, company, location, description, and skills.
+- Filter by location and employment type; sort by newest or oldest.
+- Save jobs in the current browser and filter to saved opportunities.
+- View full role descriptions and submit applications.
+- Track application progress.
+- Maintain a candidate profile with headline, preferred location, and skills.
 
-### DevOps
-- React + Vite frontend, Node.js + Express REST API, MongoDB
-- Docker Compose for the app and monitoring stack
-- GitHub Actions CI for backend tests and frontend build
-- Optional SSH deployment workflow for AWS EC2
-- Prometheus metrics and Grafana data source provisioning
+### Recruiter experience
+- Recruiter registration and sign-in.
+- Publish, edit, close, republish, and delete job postings.
+- Review applicants for recruiter-owned jobs.
+- Move applicants through reviewing, shortlisted, rejected, and hired states.
+- Authorization checks prevent recruiters from managing another recruiter's roles or applicants.
 
-## Run on Windows 10
+### Engineering and operations
+- React 18 + Vite frontend.
+- Node.js + Express REST API.
+- MongoDB + Mongoose data layer.
+- Password hashing with bcryptjs and JWT-based authentication.
+- Docker Compose development stack.
+- GitHub Actions CI for backend tests and frontend production build.
+- Prometheus application metrics and Grafana provisioning.
+- Health and database-readiness endpoints.
 
-**Prerequisite:** Docker Desktop with its WSL 2 backend enabled.
+## Architecture
 
-1. Download or clone this repository.
-2. Copy `.env.example` to a new file named `.env`.
-3. Change `JWT_SECRET` and `GRAFANA_ADMIN_PASSWORD` in `.env` to strong private values.
-4. Open PowerShell in the repository folder and run:
-
-```powershell
-docker compose up --build -d
-docker compose ps
+```mermaid
+flowchart LR
+  U[Candidate / Recruiter] --> FE[React + Vite]
+  FE -->|HTTPS / REST + JWT| API[Express API]
+  API --> DB[(MongoDB)]
+  API --> MET[Prometheus metrics]
+  MET --> PROM[Prometheus]
+  PROM --> GRAF[Grafana]
+  GH[GitHub] --> CI[GitHub Actions CI]
+  CI --> FE
+  CI --> API
+  FE -. deployed on .-> V[Vercel]
+  API -. deployed on .-> R[Render]
+  R --> AT[(MongoDB Atlas)]
 ```
 
-Open the application at http://localhost:8080.
+## Live deployment
 
-Other endpoints:
-- API health: http://localhost:8080/api/health
-- Prometheus: http://localhost:9090
-- Grafana: http://localhost:3001
+- Frontend: https://job-bridge-jet.vercel.app/
+- Backend health: https://jobbridge-d3ou.onrender.com/api/health
+- Backend readiness: https://jobbridge-d3ou.onrender.com/api/ready
 
-The local Grafana username/password default to the values in `.env.example`; change them before use.
+A successful health response confirms the API process is responding. A successful readiness response confirms its MongoDB connection. Availability can vary with hosting plans and service sleep/cold starts.
 
-## Demo workflow
+## Run locally on Windows 10
 
-1. Register an account with the candidate role.
-2. Register a second account with the recruiter role.
-3. Sign in as recruiter and publish a job.
-4. Sign in as candidate and apply.
-5. Sign in as recruiter and update the applicant status.
+### Prerequisites
+- Git
+- Docker Desktop with the WSL 2 backend
+- PowerShell
 
-## API overview
+### Start the complete stack
+1. Clone the repository:
+   ```powershell
+   git clone https://github.com/sriramdevopseng/JobBridge.git
+   cd JobBridge
+   ```
+2. Create your local environment file:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+3. Edit `.env` and replace all example secrets/passwords with private values. Never commit this file.
+4. Build and start:
+   ```powershell
+   docker compose up --build -d
+   ```
+5. Check containers:
+   ```powershell
+   docker compose ps
+   docker compose logs --tail=100 api
+   ```
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/health` | API health |
-| GET | `/api/ready` | Database readiness |
-| GET | `/api/metrics` | Prometheus metrics |
-| GET | `/api/jobs` | Search published jobs |
-| POST | `/api/auth/register` | Register |
-| POST | `/api/auth/login` | Login |
-| GET | `/api/auth/me` | Current user |
-| POST | `/api/jobs` | Recruiter creates a job |
-| POST | `/api/jobs/:id/apply` | Candidate applies |
-| GET | `/api/applications/mine` | Candidate applications |
-| PATCH | `/api/applications/:id/status` | Recruiter updates status |
+### Local URLs
+
+| Service | URL |
+|---|---|
+| Web application | http://localhost:8080 |
+| API health | http://localhost:8080/api/health |
+| API readiness | http://localhost:8080/api/ready |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3001 |
+
+Stop the stack with `docker compose down`. Persistent database and monitoring data remain in named volumes. To remove volumes too, use `docker compose down -v` (this permanently deletes local volume data).
+
+## API reference
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/health` | Public | API health |
+| GET | `/api/ready` | Public | MongoDB readiness |
+| GET | `/api/metrics` | Monitoring | Prometheus metrics |
+| GET | `/api/jobs` | Public | Search published jobs |
+| GET | `/api/jobs/:id` | Public | Read a job |
+| POST | `/api/auth/register` | Public | Register |
+| POST | `/api/auth/login` | Public | Sign in |
+| GET | `/api/auth/me` | Signed in | Current user |
+| GET / PUT | `/api/users/me` | Signed in | Read/update profile |
+| POST | `/api/jobs` | Recruiter | Publish a job |
+| GET | `/api/jobs/mine` | Recruiter | List own jobs |
+| PUT / DELETE | `/api/jobs/:id` | Job owner | Update/delete own job |
+| POST | `/api/jobs/:id/apply` | Candidate | Apply to a published job |
+| GET | `/api/applications/mine` | Candidate | Track own applications |
+| GET | `/api/recruiter/jobs/:id/applications` | Job owner | Review applicants |
+| PATCH | `/api/applications/:id/status` | Job owner | Update applicant status |
 
 ## CI/CD
 
-The workflow at `.github/workflows/ci.yml` runs backend tests and builds the frontend on pushes and pull requests.
+The workflow in `.github/workflows/ci.yml` runs on pushes and pull requests to `main` / `master`. It installs backend dependencies and runs the Node test suite, then installs frontend dependencies and creates a Vite production build.
 
-The optional EC2 workflow is in `.github/workflows/deploy-ec2.yml`. Before enabling deployment, configure the repository secrets `EC2_HOST`, `EC2_USER`, `EC2_SSH_KEY`, and `APP_ENV`. An Ubuntu EC2 instance with Docker Engine and the Docker Compose plugin is required. No AWS resources are created automatically.
+Vercel can deploy the frontend from the connected GitHub repository. Configure the frontend environment variable:
+
+- `VITE_API_URL`: the base URL of the deployed backend, without a trailing slash.
+
+Render can deploy the backend from the `backend` directory. Configure these environment variables in the hosting dashboard:
+
+- `MONGO_URI`: MongoDB Atlas connection string.
+- `JWT_SECRET`: long, random, private secret.
+- `CORS_ORIGIN`: exact frontend origin, for example `https://job-bridge-jet.vercel.app`.
+
+Never paste secrets into source files, README, screenshots, or chat. After changing environment variables, redeploy the affected service.
 
 ## Monitoring
 
-Prometheus scrapes `api:4000/api/metrics`. Grafana is configured with Prometheus as its data source. Create dashboards and alert rules before relying on monitoring for operations.
+The API exposes Prometheus metrics at `/api/metrics`. The Docker Compose stack includes Prometheus and Grafana provisioning. Review the Prometheus target status and create dashboards/alert rules in Grafana before using the stack for operational decisions.
 
-## Security notes
+## Security and production-readiness checklist
 
-- Never commit `.env`, SSH private keys, access tokens or real user data.
-- Replace all example passwords and JWT secrets.
-- Restrict cloud network access; do not expose MongoDB or monitoring ports publicly.
-- Use HTTPS, backups, least-privilege access and secret rotation before a production deployment.
+- [ ] Store secrets only in hosting secret managers or local ignored `.env` files.
+- [ ] Use a unique, high-entropy JWT secret and rotate it if exposed.
+- [ ] Restrict MongoDB Atlas network access to required sources where practical.
+- [ ] Enable automated database backups and test restore procedures.
+- [ ] Configure domain, HTTPS, and strict CORS origins.
+- [ ] Add structured logs, error tracking, uptime checks, and actionable alerts.
+- [ ] Add automated API integration and browser end-to-end tests.
+- [ ] Review dependency vulnerabilities and keep dependencies updated.
+- [ ] Perform security, privacy, accessibility, and load testing before production use.
 
-This is an educational portfolio project, not a production-hardened service. It has not undergone a security audit or end-to-end deployment verification.
+## Suggested portfolio demo
+
+1. Open the live site and search for a role such as DevOps.
+2. Register a recruiter account and publish a sample role.
+3. Register a candidate account, complete the profile, and apply.
+4. Return as the recruiter and move the applicant to shortlisted.
+5. Show the CI workflow, Docker Compose stack, Prometheus metrics, and Grafana dashboard.
+
+## License
+
+Add a license file before accepting external contributions. Use only original JobBridge branding, copy, and assets; do not imply affiliation with other job platforms.
