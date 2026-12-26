@@ -15,7 +15,13 @@ const register = new client.Registry();
 client.collectDefaultMetrics({ register });
 const requests = new client.Counter({ name: 'http_requests_total', help: 'Total HTTP requests', labelNames: ['method','route','status'], registers: [register] });
 const duration = new client.Histogram({ name: 'http_request_duration_seconds', help: 'Total HTTP request duration in seconds', labelNames: ['method','route'], buckets: [0.05,0.1,0.25,0.5,1,2,5], registers: [register] });
-app.use(cors({ origin: process.env.CORS_ORIGIN === '*' ? true : (process.env.CORS_ORIGIN || 'http://localhost:8080').split(',') }));
+const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:8080').split(',').map(value => value.trim()).filter(Boolean);
+app.use(cors({ origin: (origin, callback) => {
+  if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) return callback(null, true);
+  const isJobBridgePreview = /^https:\/\/job-bridge-[a-z0-9-]+-spark-573d\\.vercel\\.app$/i.test(origin);
+  if (isJobBridgePreview) return callback(null, true);
+  return callback(new Error('Origin not allowed by CORS'));
+} }));
 app.use(express.json({ limit: '1mb' }));
 app.use((req,res,next) => {
   const end = duration.startTimer({ method: req.method, route: req.path });
